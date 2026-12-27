@@ -23,7 +23,7 @@ gh release view "$tag" >/dev/null 2>&1 ||
 
 existing=$(gh release view "$tag" --json assets --jq '.assets[].name')
 
-while IFS=$'\t' read -r sha256 size name source <&3; do
+while IFS=$'\t' read -r sha256 size name source <&3 || [ -n "$sha256" ]; do
   case $sha256 in '#'* | '') continue ;; esac
   if grep -qxF "$name" <<<"$existing"; then
     echo "$name: already published, checking it"
