@@ -1,0 +1,28 @@
+name: Publish
+
+# Copies the files listed in models.tsv from their original source into release v1, checking
+# each one's SHA-256 first. Runs when the list changes, or by hand. Files already published
+# are re-checked, never replaced.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [models.tsv, publish.sh, .github/workflows/publish.yml]
+
+permissions:
+  contents: write # create the release and upload to it
+
+concurrency: publish
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: ./publish.sh v1
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
